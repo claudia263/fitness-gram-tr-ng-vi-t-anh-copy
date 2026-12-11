@@ -1,14 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import LoginVisual from "@/components/fg/LoginVisual";
 import LoginVisualSport from "@/components/fg/sport/LoginVisualSport";
 import LoginFormSport from "@/components/fg/sport/LoginFormSport";
-import LoginForm from "@/components/fg/LoginForm";
 import StaffLoginForm from "@/components/fg/StaffLoginForm";
 import StudentLoginForm from "@/components/fg/StudentLoginForm";
-import { STUDENT_FLAG, fetchPublicSettings, isStudentEmail } from "@/lib/studentAuth";
 import { useAuth } from "@/lib/AuthContext";
 import { ROLE_HOMES } from "@/lib/RoleContext";
 import { SCHOOL, IS_MAIN_SCHOOL, appPath, siteRole } from "@/lib/school";
@@ -25,16 +23,7 @@ export default function Login({ staff = false }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const mode = staff ? "staff" : "parent";
-  // Đăng nhập email học sinh: bắt buộc khi admin bật (student_login), hoặc phụ huynh tự chọn
   const { user, logout } = useAuth();
-  const returningStudent = !!(new URLSearchParams(window.location.search).get("hoc-sinh") || sessionStorage.getItem(STUDENT_FLAG) || isStudentEmail(user?.email));
-  const [settings, setSettings] = useState(null);
-  const [useEmail, setUseEmail] = useState(returningStudent);
-  useEffect(() => {
-    fetchPublicSettings().then(setSettings);
-  }, []);
-  // Đăng nhập bằng email học sinh chỉ có ở Việt Anh
-  const studentLogin = IS_MAIN_SCHOOL && (settings?.student_login || useEmail);
   // Cán bộ đang đăng nhập mở trang phụ huynh: vẫn xem được (không bị đẩy đi), có khung để vào trang làm việc hoặc đăng xuất.
   // Mở app ở trang gốc "/" thì cán bộ vẫn vào thẳng trang của vai trò mình.
   // Bấm "Về trang phụ huynh / học sinh" (?phu-huynh=1) thì luôn cho xem trang phụ huynh, kể cả khi đang đăng nhập cán bộ
@@ -50,7 +39,6 @@ export default function Login({ staff = false }) {
 
   // Trang MGIS dùng khung đăng nhập kiểu thể thao mới; Việt Anh giữ khung cũ
   const Shell = IS_MAIN_SCHOOL ? LoginVisual : LoginVisualSport;
-  const ParentForm = IS_MAIN_SCHOOL ? LoginForm : LoginFormSport;
 
   // Nút lối vào cán bộ / về trang phụ huynh ở góc trên bên phải (chỉ khung thể thao của MGIS, từ màn hình vừa trở lên)
   const pillCls = "hidden h-10 shrink-0 items-center rounded-full border border-white/35 px-4 text-sm font-semibold text-white transition hover:bg-white/10 sm:inline-flex";
@@ -133,26 +121,11 @@ export default function Login({ staff = false }) {
               </div>
             )}
             {mode === "parent" ? (
-              IS_MAIN_SCHOOL && !settings && !returningStudent ? (
-                <div className="fg-card h-40 w-full max-w-sm mx-auto fg-skeleton" />
-              ) : studentLogin ? (
-                <>
-                  <StudentLoginForm onEntered={enterResults} />
-                  {!settings?.student_login && (
-                    <button type="button" onClick={() => setUseEmail(false)} className="mt-3 block w-full text-center text-xs font-semibold" style={{ color: "rgba(255,255,255,0.8)" }}>
-                      ← Tra cứu bằng họ tên học sinh
-                    </button>
-                  )}
-                </>
+              // Việt Anh: chỉ xem được bằng email học sinh. MGIS chưa có email nên vẫn tra theo họ tên
+              IS_MAIN_SCHOOL ? (
+                <StudentLoginForm onEntered={enterResults} />
               ) : (
-                <>
-                  <ParentForm onSubmit={handleSubmit} busy={busy} error={error} />
-                  {IS_MAIN_SCHOOL && (
-                    <button type="button" onClick={() => setUseEmail(true)} className="mt-3 block w-full text-center text-xs font-semibold underline-offset-2 hover:underline" style={{ color: "rgba(255,255,255,0.85)" }}>
-                      Có email học sinh @student.truongvietanh.com? Đăng nhập bằng email
-                    </button>
-                  )}
-                </>
+                <LoginFormSport onSubmit={handleSubmit} busy={busy} error={error} />
               )
             ) : (
               <StaffLoginForm />
