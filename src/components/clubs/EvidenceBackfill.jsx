@@ -5,7 +5,7 @@ import { ImagePlus, Loader2, TriangleAlert, UploadCloud, X } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/use-toast";
 import { uploadEvidenceLate } from "@/lib/clubs/api";
-import { newPhotoCode, stampPhoto } from "@/lib/clubs/evidence";
+import { newPhotoCode, siteFor, stampPhoto } from "@/lib/clubs/evidence";
 import { DOW_FULL, fmtDate, fmtShortDate, teacherOf, ymd } from "@/lib/clubs/model";
 
 const REASONS = ["Quên chụp trong buổi", "Mất mạng hoặc điện thoại hết pin", "Ảnh chụp bằng máy khác", "Khác"];
@@ -40,7 +40,7 @@ export default function EvidenceBackfill({ club, date, staffById, location, onCl
         const stamped = await stampPhoto(file, {
           time,
           pos: null,
-          location: location || { name: "Trường Việt Anh", address: "", radius: 150 },
+          location: siteFor(location, null, club.name) || { name: "Trường Việt Anh", address: "", radius: 150 },
           distance: null,
           club,
           teacher: teacherOf(club, staffById),

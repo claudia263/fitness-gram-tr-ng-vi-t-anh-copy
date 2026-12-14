@@ -13,6 +13,15 @@ export function distanceM(a, b) {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
   return 2 * 6371000 * Math.asin(Math.sqrt(h));
 }
+// Cơ sở dùng để so vị trí và in lên ảnh: cơ sở GẦN NHẤT theo GPS; không có GPS thì theo tên CLB (vd "... Bình Tân").
+// location = cơ sở chính (app_settings.school_location), location.sites = các cơ sở khác.
+export function siteFor(location, pos, clubName = "") {
+  if (!location) return location;
+  const sites = [location, ...(location.sites || []).map((s) => ({ radius: location.radius ?? 150, ...s }))];
+  if (pos?.lat != null) return sites.reduce((best, s) => (distanceM(pos, s) < distanceM(pos, best) ? s : best));
+  const name = clubName.normalize("NFC").toLowerCase();
+  return sites.find((s) => s.match && name.includes(s.match.normalize("NFC").toLowerCase())) || location;
+}
 export const fmtCoord = (g) => `${g.lat.toFixed(5)}°N, ${g.lon.toFixed(5)}°E`;
 export const mapsUrl = (g) => `https://www.google.com/maps?q=${g.lat},${g.lon}`;
 

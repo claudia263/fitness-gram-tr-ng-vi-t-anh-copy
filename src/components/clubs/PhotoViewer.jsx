@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BadgeCheck, Check, ChevronLeft, ChevronRight, Copy, ExternalLink, ImageOff, Loader2, Trash2, TriangleAlert } from "lucide-react";
 import { useSignedUrls } from "@/lib/clubs/api";
-import { checkClock, checkGeo, fmtCoord, mapsUrl } from "@/lib/clubs/evidence";
+import { checkClock, checkGeo, fmtCoord, mapsUrl, siteFor } from "@/lib/clubs/evidence";
 import { DOW_WORD, checkPhotoTime, fmtDate, fmtTime, teacherOf } from "@/lib/clubs/model";
 import { CheckChip, ClubChip, StatusPill } from "@/components/clubs/ClubUi";
 
@@ -183,7 +183,7 @@ export default function PhotoViewer({ entries, index, onIndex, onClose, staffByI
             </div>
             <div className="sm:col-span-2">
               <dt className={dt}>Địa chỉ</dt>
-              <dd className="font-semibold text-navy">{location ? `${location.name} · ${location.address}` : "—"}</dd>
+              <dd className="font-semibold text-navy">{location ? `${siteFor(location, geo, club.name).name} · ${siteFor(location, geo, club.name).address}` : "—"}</dd>
             </div>
             <div className="sm:col-span-2 lg:col-span-3">
               <dt className={dt}>Toạ độ GPS</dt>

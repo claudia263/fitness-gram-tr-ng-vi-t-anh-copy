@@ -4,7 +4,7 @@ import { Camera, Loader2, LocateFixed, RotateCcw, TriangleAlert, UploadCloud, X 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/use-toast";
 import { uploadEvidence } from "@/lib/clubs/api";
-import { MAX_PHOTO_AGE_MS, distanceM, newPhotoCode, stampPhoto, useGeolocation } from "@/lib/clubs/evidence";
+import { MAX_PHOTO_AGE_MS, distanceM, newPhotoCode, siteFor, stampPhoto, useGeolocation } from "@/lib/clubs/evidence";
 import { DOW_FULL, fmtTime, slotFor, teacherOf } from "@/lib/clubs/model";
 
 export default function EvidenceCamera({ club, staffById, location, onSaved }) {
@@ -15,8 +15,9 @@ export default function EvidenceCamera({ club, staffById, location, onSaved }) {
   const [error, setError] = useState("");
   const now = new Date();
   const todaySlot = slotFor(club, now);
-  const dist = gps.pos && location ? Math.round(distanceM(gps.pos, location)) : null;
-  const inside = dist !== null && dist <= (location?.radius ?? 150);
+  const site = siteFor(location, gps.pos, club.name);
+  const dist = gps.pos && site ? Math.round(distanceM(gps.pos, site)) : null;
+  const inside = dist !== null && dist <= (site?.radius ?? 150);
 
   useEffect(() => () => preview && URL.revokeObjectURL(preview.url), [preview]);
 
@@ -38,11 +39,12 @@ export default function EvidenceCamera({ club, staffById, location, onSaved }) {
       const time = new Date();
       const code = newPhotoCode();
       const pos = gps.pos;
+      const here = siteFor(location, pos, club.name);
       const stamped = await stampPhoto(file, {
         time,
         pos,
-        location: location || { name: "Trường Việt Anh", address: "", radius: 150 },
-        distance: pos && location ? distanceM(pos, location) : null,
+        location: here || { name: "Trường Việt Anh", address: "", radius: 150 },
+        distance: pos && here ? distanceM(pos, here) : null,
         club,
         teacher: teacherOf(club, staffById),
         code,
